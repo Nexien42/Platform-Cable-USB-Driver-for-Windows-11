@@ -202,8 +202,8 @@ two-device XC9500XL chain:
   CPLDs.
 - ✅ iMPACT GUI connects to the cable (firmware 1303).
 - ✅ XVC server scans the chain.
-- ⏳ Not tested yet: running with Memory Integrity actually on, erase/program operations, and
-  other Platform Cable models.
+- ✅ Running with Memory Integrity actually on, erase program verify, works.
+- ⏳ Not tested yet: other Platform Cable models.
 
 Reports from other setups are welcome. Please open an issue.
 
