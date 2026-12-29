@@ -1,0 +1,54 @@
+; xpc_winusb.inf
+;
+; Binds the *configured* Xilinx Platform Cable USB (DLC9/DLC9LP running its
+; firmware, USB 03FD:0008) to Microsoft's in-box WinUSB driver, so that
+; XilinxXvcServer.exe can drive its JTAG port from user mode and serve it to
+; iMPACT / ChipScope / Vivado as a Xilinx Virtual Cable (localhost:2542).
+;
+; This replaces Xilinx's binding to Jungo windrvr6.sys, which Memory Integrity
+; (HVCI) refuses to load. While this package is installed, iMPACT's own USB
+; cable detection no longer sees the cable; use the xilinx_xvc cable plug-in.
+; Remove it with uninstall-xvc.ps1 to give the cable back to windrvr6.
+;
+; No driver binary is shipped: winusb.sys is part of Windows and Microsoft-signed.
+
+[Version]
+Signature   = "$Windows NT$"
+Class       = USBDevice
+ClassGUID   = {88BAE032-5A81-49f0-BC3D-A4FF138216D6}
+Provider    = %ProviderName%
+CatalogFile = xpc_winusb.cat
+DriverVer   = 12/28/2026,1.0.0.0
+PnpLockdown = 1
+
+[Manufacturer]
+%ProviderName% = Devices,NTamd64,NTarm64
+
+[Devices.NTamd64]
+; The REV-qualified ID is the device's first (most specific) hardware ID, so this
+; package outranks Xilinx's xusbdrvr.inf, which only matches the generic ID.
+%DeviceName% = USB_Install, USB\VID_03FD&PID_0008&REV_0000
+%DeviceName% = USB_Install, USB\VID_03FD&PID_0008
+
+[Devices.NTarm64]
+%DeviceName% = USB_Install, USB\VID_03FD&PID_0008&REV_0000
+%DeviceName% = USB_Install, USB\VID_03FD&PID_0008
+
+[USB_Install]
+Include = winusb.inf
+Needs   = WINUSB.NT
+
+[USB_Install.Services]
+Include = winusb.inf
+Needs   = WINUSB.NT.Services
+
+[USB_Install.HW]
+AddReg = Dev_AddReg
+
+[Dev_AddReg]
+; Must match InterfaceGuid in xvc\XilinxXvcServer.cs
+HKR,,DeviceInterfaceGUIDs,0x10000,"{FD93A9C5-2B97-49F6-A94A-A388AABFA084}"
+
+[Strings]
+ProviderName = "Local WinUSB binding (Xilinx cable XVC server)"
+DeviceName   = "Xilinx Platform Cable USB (WinUSB, XVC server)"

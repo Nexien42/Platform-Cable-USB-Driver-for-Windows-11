@@ -1,0 +1,54 @@
+; xlp_winusb.inf
+;
+; Binds the *unconfigured* Xilinx Platform Cable USB (DLC9LP, USB 03FD:000F) to
+; Microsoft's in-box WinUSB driver, so that its firmware can be uploaded from
+; user mode by XilinxFwLoader.exe instead of by Xilinx's legacy kernel driver
+; xusb_xlp.sys, which Windows 11's kernel trust policy (cross-signed drivers
+; no longer trusted, April 2026+) refuses to load.
+;
+; After the firmware is uploaded the cable re-enumerates as 03FD:0008 and binds
+; to the Xilinx/Jungo windrvr6 package exactly as before; this INF does not
+; touch that device.
+;
+; No driver binary is shipped: winusb.sys is part of Windows and Microsoft-signed.
+
+[Version]
+Signature   = "$Windows NT$"
+Class       = USBDevice
+ClassGUID   = {88BAE032-5A81-49f0-BC3D-A4FF138216D6}
+Provider    = %ProviderName%
+CatalogFile = xlp_winusb.cat
+DriverVer   = 12/28/2026,1.0.0.0
+PnpLockdown = 1
+
+[Manufacturer]
+%ProviderName% = Devices,NTamd64,NTarm64
+
+[Devices.NTamd64]
+; The REV-qualified ID is the device's first (most specific) hardware ID, so this
+; package outranks Xilinx's xusbdrvr.inf, which only matches the generic ID.
+%DeviceName% = USB_Install, USB\VID_03FD&PID_000F&REV_0000
+%DeviceName% = USB_Install, USB\VID_03FD&PID_000F
+
+[Devices.NTarm64]
+%DeviceName% = USB_Install, USB\VID_03FD&PID_000F&REV_0000
+%DeviceName% = USB_Install, USB\VID_03FD&PID_000F
+
+[USB_Install]
+Include = winusb.inf
+Needs   = WINUSB.NT
+
+[USB_Install.Services]
+Include = winusb.inf
+Needs   = WINUSB.NT.Services
+
+[USB_Install.HW]
+AddReg = Dev_AddReg
+
+[Dev_AddReg]
+; Must match InterfaceGuid in XilinxFwLoader.cs
+HKR,,DeviceInterfaceGUIDs,0x10000,"{DDFF0F20-B888-4DDA-8DD1-14D479CAE4CA}"
+
+[Strings]
+ProviderName = "Local WinUSB binding (Xilinx cable firmware loader)"
+DeviceName   = "Xilinx Platform Cable USB - unconfigured (WinUSB)"
