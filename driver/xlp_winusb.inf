@@ -6,9 +6,10 @@
 ; xusb_xlp.sys, which Windows 11's kernel trust policy (cross-signed drivers
 ; no longer trusted, April 2026+) refuses to load.
 ;
-; After the firmware is uploaded the cable re-enumerates as 03FD:0008 and binds
-; to the Xilinx/Jungo windrvr6 package exactly as before; this INF does not
-; touch that device.
+; After the firmware is uploaded the cable re-enumerates as 03FD:0008. This INF
+; does not touch that device: it binds to xpc_winusb.inf (WinUSB) if
+; install-impact.ps1 or install-xvc.ps1 has been run, else to Xilinx's own
+; windrvr6 package.
 ;
 ; No driver binary is shipped: winusb.sys is part of Windows and Microsoft-signed.
 

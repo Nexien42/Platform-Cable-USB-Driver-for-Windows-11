@@ -4,11 +4,12 @@
 // (DLC9 / DLC9LP, configured firmware, USB 03FD:0008) bound to Microsoft's
 // in-box WinUSB driver by driver\xpc_winusb.inf.
 //
-// Why: the cable's own Windows drivers (Jungo windrvr6.sys, Xilinx xusb_xlp.sys)
-// are not compatible with Memory Integrity (HVCI): both have a writable and
-// executable INIT section. With the firmware uploaded from user mode
-// (XilinxFwLoader.exe) and this server driving JTAG from user mode, the cable
-// needs no third-party kernel driver at all.
+// Why: the cable's own Windows drivers are legacy third-party kernel drivers.
+// Xilinx's xusb*.sys (xusb_xlp.sys, ...) are cross-signed, which current Windows 11
+// builds no longer trust, and their sections are not page-aligned, which stops
+// Memory Integrity (HVCI) from being turned on. With the firmware uploaded from
+// user mode (XilinxFwLoader.exe) and this server driving JTAG from user mode, the
+// cable needs no Xilinx or Jungo kernel driver at all.
 //
 // Clients:
 //   iMPACT / ChipScope (ISE 14.x): Cable Setup -> Open Cable Plug-in:

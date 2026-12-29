@@ -1,14 +1,17 @@
 ; xpc_winusb.inf
 ;
 ; Binds the *configured* Xilinx Platform Cable USB (DLC9/DLC9LP running its
-; firmware, USB 03FD:0008) to Microsoft's in-box WinUSB driver, so that
-; XilinxXvcServer.exe can drive its JTAG port from user mode and serve it to
-; iMPACT / ChipScope / Vivado as a Xilinx Virtual Cable (localhost:2542).
+; firmware, USB 03FD:0008) to Microsoft's in-box WinUSB driver, so that it can
+; be driven from user mode by:
+;   - xpcwd64.dll (install-impact.ps1), which emulates Jungo WinDriver inside
+;     ISE's iMPACT, so iMPACT keeps finding the cable natively;
+;   - XilinxXvcServer.exe (install-xvc.ps1), which serves it to iMPACT /
+;     ChipScope / Vivado as a Xilinx Virtual Cable (localhost:2542).
 ;
-; This replaces Xilinx's binding to Jungo windrvr6.sys, which Memory Integrity
-; (HVCI) refuses to load. While this package is installed, iMPACT's own USB
-; cable detection no longer sees the cable; use the xilinx_xvc cable plug-in.
-; Remove it with uninstall-xvc.ps1 to give the cable back to windrvr6.
+; This replaces Xilinx's binding to Jungo windrvr6.sys, so no Xilinx or Jungo
+; kernel driver is needed and Memory Integrity (HVCI) can stay on. Installed and
+; removed through common\XpcBinding.ps1: uninstall-impact.ps1 / uninstall-xvc.ps1
+; remove it once neither of the two uses it any more.
 ;
 ; No driver binary is shipped: winusb.sys is part of Windows and Microsoft-signed.
 
